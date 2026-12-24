@@ -1,4 +1,4 @@
-Django==6.1.4
+Django==6.0.11
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 django-cors-headers==4.9.0
@@ -9,7 +9,6 @@ beautifulsoup4==4.15.0
 cryptography==51.0.1
 celery[redis]==5.7.0
 django-celery-beat==2.9.0
-# Needed by django-celery-beat (see requirements-nodeps.txt).
 django-timezone-field==7.2.2
 python-crontab==3.4.0
 cron-descriptor==1.4.5

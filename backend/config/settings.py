@@ -185,26 +185,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Email
 # ---------------------------------------------------------------------------
 # Real mail is sent once EMAIL_HOST is set; otherwise it prints to the console.
-if os.getenv('EMAIL_HOST'):
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-            'OPTIONS': {
-                'host': os.getenv('EMAIL_HOST'),
-                'port': int(os.getenv('EMAIL_PORT', '587')),
-                'username': os.getenv('EMAIL_HOST_USER', ''),
-                'password': os.getenv('EMAIL_HOST_PASSWORD', ''),
-                'use_tls': _get_bool('EMAIL_USE_TLS', default=True),
-                'timeout': 30,
-            },
-        },
-    }
-else:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        },
-    }
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if EMAIL_HOST
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_PORT = int(os.getenv('EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = _get_bool('EMAIL_USE_TLS', default=True)
+EMAIL_TIMEOUT = 30
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL', os.getenv('EMAIL_HOST_USER') or 'lifeos@localhost'
 )

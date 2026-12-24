@@ -11,7 +11,6 @@ Needs Python 3.12, Node.js, and Redis (only for background tasks:
 # Backend (from the project root)
 python3 -m venv venv
 venv/bin/pip install -r backend/requirements.txt
-venv/bin/pip install --no-deps -r backend/requirements-nodeps.txt
 cp backend/.env.example backend/.env   # first time only; then edit it
 cd backend
 ../venv/bin/python manage.py migrate

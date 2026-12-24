@@ -12,9 +12,8 @@ RUN npx vite build
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
-COPY backend/requirements.txt backend/requirements-nodeps.txt ./
-RUN pip install -r requirements.txt \
-    && pip install --no-deps -r requirements-nodeps.txt
+COPY backend/requirements.txt ./
+RUN pip install -r requirements.txt
 COPY backend/ ./
 COPY --from=frontend /frontend/dist ./frontend_dist
 # The key only has to exist while collecting files; it is not kept.
