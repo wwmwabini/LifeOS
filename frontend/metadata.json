@@ -1,0 +1,6 @@
+{
+  "name": "Berean Study Log",
+  "description": "Mobile-first daily Bible study tracker with 4-question reflection logs, advance timetable preparation, research question queue, and 66-book chapter progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

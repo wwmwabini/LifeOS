@@ -1,0 +1,17 @@
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --border-hairline: #e2e8f0;
+  --accent-primary: #4338ca;
+}
+
+.dark {
+  --surface-canvas: #020617;
+  --surface-card: #0f172a;
+  --border-hairline: #1e293b;
+  --accent-primary: #6366f1;
+}
