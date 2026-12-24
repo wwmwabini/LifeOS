@@ -8,5 +8,12 @@ requests==2.34.2
 beautifulsoup4==4.15.0
 cryptography==51.0.1
 celery[redis]==5.7.0
-# Its metadata stops at Django 6.0; verified here against 6.1.
 django-celery-beat==2.9.0
+# Needed by django-celery-beat (see requirements-nodeps.txt).
+django-timezone-field==7.2.2
+python-crontab==3.4.0
+cron-descriptor==1.4.5
+tzdata
+psycopg[binary]==3.3.11
+gunicorn==27.0.1
+whitenoise==6.12.0

@@ -76,6 +76,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -111,7 +112,14 @@ ASGI_APPLICATION = 'config.asgi.application'
 DATABASES = {
     'default': {
         'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.sqlite3'),
-        'NAME': os.getenv('DB_NAME', str(BASE_DIR / 'db.sqlite3')),
+        'NAME': os.getenv('DB_NAME') or str(BASE_DIR / 'db.sqlite3'),
+        # Used by server databases such as PostgreSQL; SQLite ignores them.
+        'USER': os.getenv('DB_USER', ''),
+        'PASSWORD': os.getenv('DB_PASSWORD', ''),
+        'HOST': os.getenv('DB_HOST', ''),
+        'PORT': os.getenv('DB_PORT', ''),
+        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE') or 0),
+        'CONN_HEALTH_CHECKS': True,
     }
 }
 
@@ -154,6 +162,23 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+# Filled by `collectstatic` and served by WhiteNoise.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+# The built React app, present in the Docker image.
+FRONTEND_DIST = BASE_DIR / 'frontend_dist'
+if FRONTEND_DIST.is_dir():
+    WHITENOISE_ROOT = FRONTEND_DIST
+    WHITENOISE_INDEX_FILE = True
+
+# ---------------------------------------------------------------------------
+# Behind a TLS-terminating proxy or ingress
+# ---------------------------------------------------------------------------
+CSRF_TRUSTED_ORIGINS = _get_list('CSRF_TRUSTED_ORIGINS', [])
+# Only enable when the proxy always overwrites X-Forwarded-Proto.
+if _get_bool('DJANGO_BEHIND_HTTPS_PROXY'):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ---------------------------------------------------------------------------

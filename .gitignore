@@ -264,3 +264,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Django collectstatic output
+backend/staticfiles/
