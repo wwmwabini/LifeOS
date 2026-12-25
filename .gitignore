@@ -267,3 +267,6 @@ Thumbs.db
 
 # Django collectstatic output
 backend/staticfiles/
+
+# Filled-in Kubernetes values
+deploy/configmap.yaml
