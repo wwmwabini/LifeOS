@@ -168,6 +168,9 @@ export const LoginPage: React.FC = () => {
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
+                    {mode === 'signin'
+                      ? 'Need an account? Create one.'
+                      : 'Already have an account? Sign in'}
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
                     ) : (
