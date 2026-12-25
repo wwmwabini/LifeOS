@@ -694,7 +694,7 @@ export const LoginPage: React.FC = () => {
             <div className="lifeos-enter lg:col-span-6 space-y-5 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/70 dark:border-indigo-400/35 bg-white/80 dark:bg-slate-950/65 px-3 py-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-200 backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
-                LifeOS Constellation · 2 Systems Online
+                LifeOS Constellation · Berean
               </div>
 
               <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white text-balance leading-[1.08]">
