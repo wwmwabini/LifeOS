@@ -1042,7 +1042,7 @@ export const LoginPage: React.FC = () => {
                     className="text-xs font-medium text-indigo-700 dark:text-cyan-300 hover:underline disabled:opacity-60"
                   >
                     {mode === 'signin'
-                      ? 'Need an account? Create one'
+                      ? 'Need an account? Create one.'
                       : 'Already have an account? Sign in'}
                   </button>
                 </div>
