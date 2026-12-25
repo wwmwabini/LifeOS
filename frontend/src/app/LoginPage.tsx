@@ -40,185 +40,6 @@ const AUTH_STYLES = `
     animation: lifeos-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   }
 
-  /* Layout & contrast fallbacks when Tailwind CSS is delayed, stale, or purged */
-  .lifeos-shell {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    max-width: 1024px;
-    margin: 0 auto;
-    padding: 32px 16px;
-    box-sizing: border-box;
-  }
-
-  .lifeos-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-    align-items: center;
-  }
-
-  @media (min-width: 1024px) {
-    .lifeos-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 48px;
-    }
-  }
-
-  .lifeos-theme-toggle {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 30;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 500;
-    border: 1px solid rgba(15, 23, 42, 0.18);
-    background: rgba(255, 255, 255, 0.94);
-    color: #0f172a;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
-    backdrop-filter: blur(12px);
-    cursor: pointer;
-  }
-
-  html.dark .lifeos-theme-toggle {
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(2, 6, 23, 0.88);
-    color: #f8fafc;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  }
-
-  .lifeos-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 16px;
-    padding: 28px;
-    background: rgba(255, 255, 255, 0.94);
-    color: #0f172a;
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.18);
-    backdrop-filter: blur(16px);
-    box-sizing: border-box;
-  }
-
-  html.dark .lifeos-card {
-    background: rgba(2, 6, 23, 0.88);
-    color: #f8fafc;
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
-  }
-
-  .lifeos-tabs {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 4px;
-    margin-bottom: 24px;
-    border-radius: 12px;
-    background: rgba(226, 232, 240, 0.9);
-  }
-
-  html.dark .lifeos-tabs {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .lifeos-tab-indicator {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    border-radius: 8px;
-    background: #4f46e5;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-
-  .lifeos-tab-indicator.is-signup {
-    transform: translateX(100%);
-  }
-
-  .lifeos-tab-btn {
-    position: relative;
-    z-index: 1;
-    padding: 8px 12px;
-    border: 0;
-    background: transparent;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #334155;
-    cursor: pointer;
-  }
-
-  html.dark .lifeos-tab-btn {
-    color: #cbd5e1;
-  }
-
-  .lifeos-tab-btn[aria-selected="true"] {
-    color: #ffffff;
-  }
-
-  .lifeos-field {
-    margin-bottom: 16px;
-  }
-
-  .lifeos-label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: 500;
-    color: #1e293b;
-  }
-
-  html.dark .lifeos-label {
-    color: #e2e8f0;
-  }
-
-  .lifeos-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 14px;
-    border-radius: 12px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 14px;
-    box-sizing: border-box;
-  }
-
-  html.dark .lifeos-input {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: rgba(15, 23, 42, 0.92);
-    color: #f8fafc;
-  }
-
-  .lifeos-submit-btn {
-    width: 100%;
-    min-height: 46px;
-    padding: 10px 20px;
-    border: 0;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #c026d3 100%);
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.45);
-  }
-
-  .lifeos-submit-btn:hover:not(:disabled) {
-    filter: brightness(1.07);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .lifeos-enter,
     .lifeos-enter-delay,
@@ -423,6 +244,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
     };
 
     const drawRotatingSun = (cx: number, cy: number, radius: number, t: number, isDark: boolean) => {
+      // Outer corona
       const corona = ctx.createRadialGradient(cx, cy, radius * 0.3, cx, cy, radius * 8.5);
       corona.addColorStop(0, isDark ? 'rgba(253, 224, 71, 0.55)' : 'rgba(251, 191, 36, 0.45)');
       corona.addColorStop(0.35, isDark ? 'rgba(129, 140, 248, 0.22)' : 'rgba(129, 140, 248, 0.16)');
@@ -432,10 +254,12 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.arc(cx, cy, radius * 8.5, 0, Math.PI * 2);
       ctx.fill();
 
+      // Rotating sun body + flares/bands
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(t * 0.00045);
 
+      // Subtle rotating rays
       ctx.strokeStyle = isDark ? 'rgba(253, 224, 71, 0.24)' : 'rgba(245, 158, 11, 0.28)';
       ctx.lineWidth = 1.4;
       for (let i = 0; i < 12; i++) {
@@ -457,6 +281,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.fillStyle = body;
       ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
 
+      // Rotating plasma bands
       ctx.fillStyle = 'rgba(194, 65, 12, 0.28)';
       for (let b = -2; b <= 2; b++) {
         ctx.fillRect(-radius, b * (radius * 0.32) - 2, radius * 2, 4);
@@ -509,6 +334,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.translate(cx, cy);
       ctx.rotate(planet.tilt);
 
+      // Planet orbit track
       ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(71, 85, 105, 0.22)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 6]);
@@ -520,6 +346,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       const px = Math.cos(angle) * orbitRx;
       const py = Math.sin(angle) * orbitRy;
 
+      // Faint moon orbit tracks
       for (const moon of planet.moons) {
         const orbitR = Math.max(12, moon.orbitR * Math.max(0.75, scale));
         ctx.strokeStyle = isDark ? 'rgba(203, 213, 225, 0.14)' : 'rgba(51, 65, 85, 0.16)';
@@ -529,10 +356,12 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
         ctx.stroke();
       }
 
+      // Back moons
       for (const moon of planet.moons) {
         drawMoon(px, py, moon, t, scale, 'back');
       }
 
+      // Atmospheric glow
       const glow = ctx.createRadialGradient(px, py, radius * 0.4, px, py, radius * 3.2);
       glow.addColorStop(0, planet.rimColor);
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -541,6 +370,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.arc(px, py, radius * 3.2, 0, Math.PI * 2);
       ctx.fill();
 
+      // Back half of ring
       if (planet.ring) {
         const rx = Math.max(15, planet.ring.rx * Math.max(0.75, scale));
         const ry = Math.max(5, planet.ring.ry * Math.max(0.75, scale));
@@ -555,6 +385,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
         ctx.restore();
       }
 
+      // Rotating planet sphere
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(t * 0.0009 + planet.phase);
@@ -576,10 +407,12 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.fillStyle = bodyGrad;
       ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
 
+      // Rotating equatorial band
       ctx.fillStyle = planet.bandColor;
       ctx.fillRect(-radius, -radius * 0.18, radius * 2, radius * 0.36);
       ctx.restore();
 
+      // Front half of ring
       if (planet.ring) {
         const rx = Math.max(15, planet.ring.rx * Math.max(0.75, scale));
         const ry = Math.max(5, planet.ring.ry * Math.max(0.75, scale));
@@ -594,6 +427,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
         ctx.restore();
       }
 
+      // Front moons
       for (const moon of planet.moons) {
         drawMoon(px, py, moon, t, scale, 'front');
       }
@@ -605,6 +439,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       const t = reducedMotion ? 0 : now;
       const isDark = themeRef.current === 'dark';
 
+      // Sky gradient (light mode default: bright airy celestial daylight; dark mode: deep cosmos)
       const bg = ctx.createLinearGradient(0, 0, width, height);
       if (isDark) {
         bg.addColorStop(0, '#040711');
@@ -618,6 +453,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
+      // Distant galaxies
       drawGalaxyArm(
         width * 0.18,
         height * 0.24,
@@ -641,6 +477,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
         isDark
       );
 
+      // Starfield
       for (const s of stars) {
         const alpha = reducedMotion
           ? isDark
@@ -655,6 +492,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
       }
       ctx.globalAlpha = 1;
 
+      // Shooting star
       if (!reducedMotion) {
         if (!shootingStar && now > nextMeteorAt) {
           shootingStar = {
@@ -703,6 +541,7 @@ const FullscreenCosmos: React.FC<{ theme: ThemeMode }> = ({ theme }) => {
         drawPlanetWithMoons(sysX, sysY, planet, t, scale, isDark);
       }
 
+      // Soft vignette preserving contrast
       const vig = ctx.createRadialGradient(
         width * 0.5,
         height * 0.5,
@@ -829,11 +668,12 @@ export const LoginPage: React.FC = () => {
       <AuthLayout>
         <style>{AUTH_STYLES}</style>
 
+        {/* Light / Dark mode toggle (defaults to light mode) */}
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-          className="lifeos-theme-toggle"
+          className="fixed top-4 right-4 z-20 inline-flex items-center gap-2 rounded-full border border-slate-300/80 dark:border-white/15 bg-white/85 dark:bg-slate-950/75 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 shadow-sm backdrop-blur-md transition-colors hover:bg-white dark:hover:bg-slate-900"
         >
           {theme === 'light' ? (
             <>
@@ -848,10 +688,10 @@ export const LoginPage: React.FC = () => {
           )}
         </button>
 
-        <div className="lifeos-shell">
-          <div className="lifeos-grid">
+        <div className="relative z-10 w-full max-w-5xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Editorial Left Column */}
-            <div className="lifeos-enter space-y-5 text-center lg:text-left">
+            <div className="lifeos-enter lg:col-span-6 space-y-5 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/70 dark:border-indigo-400/35 bg-white/80 dark:bg-slate-950/65 px-3 py-1 text-[11px] font-medium text-indigo-700 dark:text-indigo-200 backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
                 LifeOS Constellation · Berean
@@ -898,17 +738,24 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {/* Auth Card Column */}
-            <div className="lifeos-enter-delay">
-              <div className="lifeos-card">
+            <div className="lifeos-enter-delay lg:col-span-6">
+              <div className="relative overflow-hidden rounded-2xl bg-white/90 dark:bg-slate-950/85 border border-slate-900/10 dark:border-white/15 p-6 sm:p-8 shadow-2xl shadow-slate-900/10 dark:shadow-black/60 backdrop-blur-xl">
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-indigo-500 to-fuchsia-500"
                 />
 
-                <div role="tablist" aria-label="Authentication mode" className="lifeos-tabs">
+                {/* Segmented mode switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Authentication mode"
+                  className="relative mb-6 grid grid-cols-2 rounded-xl bg-slate-200/80 dark:bg-white/10 p-1"
+                >
                   <span
                     aria-hidden="true"
-                    className={`lifeos-tab-indicator ${mode === 'signup' ? 'is-signup' : ''}`}
+                    className={`pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-lg bg-indigo-600 shadow-sm transition-transform duration-300 ease-out ${
+                      mode === 'signup' ? 'translate-x-[calc(100%+0.25rem)]' : 'translate-x-0'
+                    }`}
                   />
                   <button
                     type="button"
@@ -916,7 +763,11 @@ export const LoginPage: React.FC = () => {
                     aria-selected={mode === 'signin'}
                     disabled={submitting}
                     onClick={() => switchMode('signin')}
-                    className="lifeos-tab-btn"
+                    className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                      mode === 'signin'
+                        ? 'text-white'
+                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    }`}
                   >
                     Sign In
                   </button>
@@ -926,7 +777,11 @@ export const LoginPage: React.FC = () => {
                     aria-selected={mode === 'signup'}
                     disabled={submitting}
                     onClick={() => switchMode('signup')}
-                    className="lifeos-tab-btn"
+                    className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                      mode === 'signup'
+                        ? 'text-white'
+                        : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    }`}
                   >
                     Create Account
                   </button>
@@ -954,26 +809,41 @@ export const LoginPage: React.FC = () => {
                     </div>
                   )}
 
-                  {mode === 'signup' && (
-                    <div className="lifeos-field">
-                      <label htmlFor="login-name" className="lifeos-label">
-                        Display name
-                      </label>
-                      <input
-                        id="login-name"
-                        type="text"
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Your name"
-                        disabled={submitting}
-                        className="lifeos-input"
-                      />
+                  <div
+                    className={`grid transition-all duration-300 ease-out ${
+                      mode === 'signup'
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="pb-0.5">
+                        <label
+                          htmlFor="login-name"
+                          className="block text-xs font-medium text-slate-800 dark:text-slate-200 mb-1.5"
+                        >
+                          Display name
+                        </label>
+                        <input
+                          id="login-name"
+                          type="text"
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your name"
+                          disabled={submitting || mode !== 'signup'}
+                          tabIndex={mode === 'signup' ? 0 : -1}
+                          className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 disabled:opacity-60"
+                        />
+                      </div>
                     </div>
-                  )}
+                  </div>
 
-                  <div className="lifeos-field">
-                    <label htmlFor="login-email" className="lifeos-label">
+                  <div>
+                    <label
+                      htmlFor="login-email"
+                      className="block text-xs font-medium text-slate-800 dark:text-slate-200 mb-1.5"
+                    >
                       Email address
                     </label>
                     <input
@@ -984,12 +854,15 @@ export const LoginPage: React.FC = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       disabled={submitting}
-                      className="lifeos-input"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 disabled:opacity-60"
                     />
                   </div>
 
-                  <div className="lifeos-field">
-                    <label htmlFor="login-password" className="lifeos-label">
+                  <div>
+                    <label
+                      htmlFor="login-password"
+                      className="block text-xs font-medium text-slate-800 dark:text-slate-200 mb-1.5"
+                    >
                       Password
                     </label>
                     <div className="relative">
@@ -1001,7 +874,7 @@ export const LoginPage: React.FC = () => {
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={mode === 'signin' ? 'Enter your password' : 'At least 8 characters'}
                         disabled={submitting}
-                        className="lifeos-input pr-11"
+                        className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900/90 pl-3.5 pr-11 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 disabled:opacity-60"
                       />
                       <button
                         type="button"
@@ -1021,7 +894,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="lifeos-submit-btn group"
+                    className="group w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white text-sm font-medium inline-flex items-center justify-center gap-2 shadow-lg shadow-indigo-900/20 dark:shadow-indigo-950/60 transition-all duration-200 active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100"
                   >
                     {submitting ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
