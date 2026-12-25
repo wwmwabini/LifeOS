@@ -39,6 +39,5 @@ jobs:
           push: true
           tags: |
             ${{ env.USERNAME }}/${{ env.NAME }}:${{ steps.tags.outputs.sha }}-${{ github.ref_name }}
-            ${{ env.USERNAME }}/${{ env.NAME }}:latest-${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
