@@ -3,11 +3,12 @@ import { ChevronRight, HelpCircle, Plus, Search } from 'lucide-react';
 import { ViewLayoutMode } from '../../../types';
 import { ReasoningReaderModal } from '../components/ReasoningReaderModal';
 import { ViewModeToggle } from '../components/ViewModeToggle';
-import { QuestionStatus, StudyQuestion } from '../types';
+import { QuestionStatus, StudyQuestion, StudySession } from '../types';
 import { parsePassageToBookAndChapters } from '../utils/studyHelpers';
 
 interface QuestionsPageProps {
   questions: StudyQuestion[];
+  studies: StudySession[];
   onAddQuestion: (
     input: Omit<StudyQuestion, 'id' | 'createdAt' | 'status' | 'answerNotes' | 'sourceNotes'>
   ) => void;
@@ -25,6 +26,7 @@ const STATUS_LABELS: Record<QuestionStatus, string> = {
 
 export const QuestionsPage: React.FC<QuestionsPageProps> = ({
   questions,
+  studies,
   onAddQuestion,
   onUpdateQuestion,
   onDeleteQuestion,
@@ -37,6 +39,9 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
   const [quickText, setQuickText] = useState('');
   const [quickRef, setQuickRef] = useState('');
   const [quickTopic, setQuickTopic] = useState('');
+  const [linkedStudyId, setLinkedStudyId] = useState('');
+  const [studyFilter, setStudyFilter] = useState('all');
+  const [groupByStudy, setGroupByStudy] = useState(false);
 
   const handleQuickCapture = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,10 +52,12 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
       reference: quickRef.trim(),
       bookId: parsed.bookId,
       topic: quickTopic.trim() || 'Personal Research',
+      linkedStudyId: linkedStudyId || undefined,
     });
     setQuickText('');
     setQuickRef('');
     setQuickTopic('');
+    setLinkedStudyId('');
     if (filter === 'answered') {
       setFilter('open');
     }
@@ -63,8 +70,24 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
     all: questions.length,
   };
 
+  // Older questions often stored their study title in `topic` before the
+  // explicit linked-study field existed. Keep those questions grouped too.
+  const getStudyId = (question: StudyQuestion) => {
+    if (question.linkedStudyId) return question.linkedStudyId;
+    const topic = question.topic.trim().toLocaleLowerCase();
+    if (!topic) return undefined;
+    return studies.find((study) => {
+      const passage = study.passage.trim().toLocaleLowerCase();
+      const remainder = topic.slice(passage.length);
+      return topic === passage || (topic.startsWith(passage) && /^[\s:·-]/.test(remainder));
+    })?.id;
+  };
+
   const filtered = questions.filter((q) => {
     if (filter !== 'all' && q.status !== filter) return false;
+    const studyId = getStudyId(q);
+    if (studyFilter === 'unlinked' && studyId) return false;
+    if (studyFilter !== 'all' && studyFilter !== 'unlinked' && studyId !== studyFilter) return false;
     if (!searchQuery.trim()) return true;
     const s = searchQuery.toLowerCase();
     return (
@@ -78,6 +101,15 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
   const activeQuestion = activeQuestionId
     ? questions.find((q) => q.id === activeQuestionId) || null
     : null;
+
+  const studyGroups = [
+    ...studies.map((study) => ({
+      id: study.id,
+      label: `${study.passage} · ${study.date}`,
+      questions: filtered.filter((q) => getStudyId(q) === study.id),
+    })).filter((group) => group.questions.length > 0),
+    { id: 'unlinked', label: 'No linked study', questions: filtered.filter((q) => !getStudyId(q)) },
+  ].filter((group) => group.questions.length > 0);
 
   return (
     <div className="space-y-6">
@@ -109,6 +141,9 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
           placeholder="What verse, word, or historical detail do you want to look up later?"
           className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 dark:focus:ring-indigo-400"
         />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <select value={linkedStudyId} onChange={(e) => setLinkedStudyId(e.target.value)} aria-label="Link question to study" className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-950"><option value="">No linked study</option>{studies.map((study) => <option key={study.id} value={study.id}>{study.passage} · {study.date}</option>)}</select>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <input
             type="text"
@@ -160,6 +195,7 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
+          <select value={studyFilter} onChange={(e) => setStudyFilter(e.target.value)} aria-label="Filter questions by linked study" className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"><option value="all">All study links</option><option value="unlinked">No linked study</option>{studies.map((study) => <option key={study.id} value={study.id}>{study.passage}</option>)}</select>
           <div className="relative flex-1 sm:w-64">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -171,6 +207,7 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
             />
           </div>
           <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+          <button type="button" aria-pressed={groupByStudy} onClick={() => setGroupByStudy((value) => !value)} className={`min-h-[44px] px-3 rounded-xl border text-xs font-medium ${groupByStudy ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'}`}>Group by study</button>
         </div>
       </div>
 
@@ -183,6 +220,17 @@ export const QuestionsPage: React.FC<QuestionsPageProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Use the quick-capture box above whenever a question comes up during reading.
           </p>
+        </div>
+      ) : groupByStudy ? (
+        <div className="space-y-4">
+          {studyGroups.map((group) => (
+            <section key={group.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="border-b border-slate-100 px-4 py-3 font-display text-base font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">{group.label}<span className="ml-2 text-xs font-normal text-slate-500">{group.questions.length}</span></h2>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {group.questions.map((q) => <button key={q.id} type="button" onClick={() => setActiveQuestionId(q.id)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50"><span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">{q.question}</span><span className="mt-1 block text-xs text-slate-500">{STATUS_LABELS[q.status]}{q.reference ? ` · ${q.reference}` : ''}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-indigo-600" /></button>)}
+              </div>
+            </section>
+          ))}
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -81,6 +81,8 @@ export const assistantService = {
   deleteRun: (id: string) => send<void>('DELETE', `/runs/${id}/`),
 
   getPacks: () => send<StudyPack[]>('GET', '/study-packs/'),
+  prepareStudyTopic: (topicId: string) =>
+    send<{ report: string[] }>('POST', '/prepare-study/', { topic_id: topicId }),
   savePack: (id: string, body: Partial<StudyPack>) =>
     send<StudyPack>('PATCH', `/study-packs/${id}/`, body),
   deletePack: (id: string) => send<void>('DELETE', `/study-packs/${id}/`),

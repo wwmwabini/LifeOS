@@ -12,6 +12,7 @@ import { SidebarNavItem } from '../../../components/common/Sidebar';
 import { MainLayout } from '../../../layouts/MainLayout';
 import { AppModuleId } from '../../../types';
 import { RunView } from '../components/RunView';
+import { ChatDialog } from '../components/ChatDialog';
 import { ErrorNote } from '../components/ui';
 import { useAssistant } from '../hooks/useAssistant';
 import { AssistantSection, isLive } from '../types';
@@ -32,9 +33,10 @@ export const AiAssistantPage: React.FC<AiAssistantPageProps> = ({
   onSelectApp,
 }) => {
   const { data, error, perform, refresh } = useAssistant();
-  const [section, setSection] = useState<AssistantSection>('agents');
+  const initialPackId = new URLSearchParams(window.location.search).get('pack');
+  const [section, setSection] = useState<AssistantSection>(initialPackId ? 'packs' : 'agents');
   const [runId, setRunId] = useState<string | null>(null);
-  const [packId, setPackId] = useState<string | null>(null);
+  const [packId, setPackId] = useState<string | null>(initialPackId);
 
   const navItems: SidebarNavItem[] = [
     { id: 'agents', label: 'Agents', icon: Bot },
@@ -87,6 +89,11 @@ export const AiAssistantPage: React.FC<AiAssistantPageProps> = ({
         )
       ) : (
         <>
+          {new URLSearchParams(window.location.search).get('chat') && (() => {
+            const chatAgent = data.agents.find((agent) => agent.id === new URLSearchParams(window.location.search).get('chat'));
+            return chatAgent ? <ChatDialog fullPage agent={chatAgent} onClose={() => { window.history.replaceState({}, '', '/ai-assistant'); setSection('agents'); }} /> : null;
+          })()}
+          {!new URLSearchParams(window.location.search).get('chat') && <>
           {section === 'agents' && (
             <AgentsSection
               data={data}
@@ -112,6 +119,7 @@ export const AiAssistantPage: React.FC<AiAssistantPageProps> = ({
           {section === 'tools' && <ToolsSection data={data} perform={perform} />}
           {section === 'memory' && <MemorySection data={data} perform={perform} />}
           {section === 'settings' && <SettingsSection data={data} perform={perform} />}
+          </>}
         </>
       )}
       {runId && (

@@ -9,9 +9,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from applications.bible_study.models import StudyTopic
 from core.permissions.drf import IsOwner
 
 from . import openrouter
+from . import preparation
 from .memory import MemoryStoreError, get_provider
 from .models import (
     Agent,
@@ -115,6 +117,25 @@ class KeyCheckView(APIView):
             return Response(openrouter.key_info(key))
         except openrouter.OpenRouterError as exc:
             return _problem(exc)
+
+
+class PrepareStudyTopicView(APIView):
+    """Start the user's configured research agent for one topic."""
+
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request: Request) -> Response:
+        topic_id = str(request.data.get('topic_id') or '').strip()
+        topic = get_object_or_404(StudyTopic, id=topic_id, user=request.user)
+        try:
+            report = preparation.prepare(
+                topic_id=str(topic.id),
+                user_email=request.user.email,
+                background=True,
+            )
+        except (ValueError, RunRefused) as exc:
+            return _problem(exc)
+        return Response({'report': report}, status=status.HTTP_202_ACCEPTED)
 
 
 class MemoryStoreViewSet(_OwnedMixin, viewsets.ModelViewSet):

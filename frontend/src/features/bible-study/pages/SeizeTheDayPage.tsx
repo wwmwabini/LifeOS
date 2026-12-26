@@ -359,7 +359,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
   if (isLoading && !settings) {
     return (
       <div className="py-24 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1e334d] dark:text-indigo-400" />
+        <Loader2 className="w-6 h-6 animate-spin text-slate-900 dark:text-slate-400" />
         <span className="text-sm">Loading Seize the Day...</span>
       </div>
     );
@@ -367,28 +367,24 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
 
   return (
     <div className="space-y-6">
-      {/* PDF-inspired Masthead */}
-      <header className="pb-4 border-b-[3px] border-[#1e334d] dark:border-indigo-400/70 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1e334d] dark:text-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 text-balance">
             {settings?.trackerTitle || 'Seize the Day'}
           </h1>
-          <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#b45b18] dark:text-amber-400">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             {settings?.subtitle || 'Personal Morning Routine & Study Schedule'}
-          </span>
+          </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={openSettingsModal}
-            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
-          >
-            <Edit3 className="w-3.5 h-3.5" />
-            <span>Customize Header & Dates</span>
-          </button>
-        </div>
-      </header>
+        <button
+          type="button"
+          onClick={openSettingsModal}
+          className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-2"
+        >
+          <Edit3 className="w-4 h-4" />
+          <span>Customize Header & Dates</span>
+        </button>
+      </div>
 
       {error && (
         <div
@@ -427,7 +423,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             onClick={() => setTab(item.id)}
             className={`min-h-[40px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
               tab === item.id
-                ? 'bg-[#1e334d] text-white dark:bg-indigo-600 shadow-xs'
+                ? 'bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -442,7 +438,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
           {/* Morning Routine */}
           <section className="space-y-2.5">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1e334d] dark:text-slate-100">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100">
                 Morning Routine
               </h2>
               <div className="flex items-center gap-3">
@@ -460,11 +456,11 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#1e334d] dark:bg-slate-800 text-white text-[11px] font-bold tracking-[0.08em] uppercase">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold tracking-[0.08em] uppercase">
                       <th className="px-4 py-2.5 w-36 sm:w-44">Time</th>
                       <th className="px-4 py-2.5">Activity</th>
                       <th className="px-4 py-2.5 w-20 text-right">Edit</th>
@@ -476,7 +472,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                         key={item.id}
                         className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                       >
-                        <td className="px-4 py-3 font-mono-tabular font-semibold text-[#1e334d] dark:text-slate-200 align-top whitespace-nowrap text-xs sm:text-sm">
+                        <td className="px-4 py-3 font-mono-tabular font-semibold text-slate-900 dark:text-slate-200 align-top whitespace-nowrap text-xs sm:text-sm">
                           {item.timeRange}
                         </td>
                         <td className="px-4 py-3 align-top">
@@ -490,8 +486,8 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                             {item.title}
                           </div>
                           {item.details && (
-                            <p className="mt-1.5 pl-3 border-l-2 border-[#b45b18] dark:border-amber-500 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                              <span className="font-semibold text-[#b45b18] dark:text-amber-400">
+                            <p className="mt-1.5 pl-3 border-l-2 border-slate-300 dark:border-slate-600 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                              <span className="font-semibold text-slate-600 dark:text-slate-300">
                                 Activities:{' '}
                               </span>
                               {item.details}
@@ -527,7 +523,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
           {/* The Timetable (Weekly Study Allocation) */}
           <section className="space-y-2.5">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1e334d] dark:text-slate-100">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100">
                 The Timetable
               </h2>
               <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -535,11 +531,11 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#1e334d] dark:bg-slate-800 text-white text-[11px] font-bold tracking-[0.08em] uppercase">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold tracking-[0.08em] uppercase">
                       <th className="px-4 py-2.5 w-28 sm:w-32">Day</th>
                       <th className="px-4 py-2.5 w-36 sm:w-40">Time</th>
                       <th className="px-4 py-2.5">Activity & Current Material</th>
@@ -560,13 +556,13 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                         <td
                           className={`px-4 py-3 font-bold whitespace-nowrap ${
                             slot.isAccent
-                              ? 'text-[#b45b18] dark:text-amber-400'
-                              : 'text-[#1e334d] dark:text-slate-200'
+                              ? 'text-slate-600 dark:text-slate-300'
+                              : 'text-slate-900 dark:text-slate-200'
                           }`}
                         >
                           {slot.dayName}
                         </td>
-                        <td className="px-4 py-3 font-mono-tabular font-semibold text-[#1e334d] dark:text-slate-200 whitespace-nowrap text-xs sm:text-sm">
+                        <td className="px-4 py-3 font-mono-tabular font-semibold text-slate-900 dark:text-slate-200 whitespace-nowrap text-xs sm:text-sm">
                           {slot.timeRange}
                         </td>
                         <td className="px-4 py-3">
@@ -574,7 +570,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                             {slot.activity}
                           </div>
                           {slot.currentMaterial && (
-                            <div className="text-xs font-medium text-[#b45b18] dark:text-amber-400 mt-0.5">
+                            <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5">
                               Currently: {slot.currentMaterial}
                             </div>
                           )}
@@ -603,7 +599,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
           {/* Rules of the Game */}
           <section className="space-y-2.5">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1e334d] dark:text-slate-100">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100">
                 Rules of the Game
               </h2>
               <div className="flex items-center gap-3">
@@ -621,7 +617,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 border-l-4 border-l-[#b45b18] dark:border-l-amber-500 bg-slate-50/70 dark:bg-slate-900 p-5">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 border-l-4 border-l-slate-300 dark:border-l-slate-700 bg-slate-50/70 dark:bg-slate-900 p-5">
               <ol className="space-y-3 text-sm text-slate-800 dark:text-slate-200">
                 {rules.map((rule, idx) => (
                   <li
@@ -629,11 +625,11 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                     className="flex items-start justify-between gap-3 group"
                   >
                     <div className="flex items-baseline gap-2.5 leading-relaxed">
-                      <span className="font-bold text-[#1e334d] dark:text-slate-100 tabular-nums shrink-0">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums shrink-0">
                         {idx + 1}.
                       </span>
                       <div>
-                        <span className="font-bold text-[#1e334d] dark:text-slate-100">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
                           {rule.title}
                         </span>
                         {rule.description && (
@@ -674,12 +670,12 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
         <div className="space-y-6">
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="text-xs font-bold tracking-[0.08em] uppercase text-[#b45b18] dark:text-amber-400">
+              <div className="text-xs font-bold tracking-[0.08em] uppercase text-slate-600 dark:text-slate-300">
                 {formatFullRangeDate(settings.trackerStartDate)} –{' '}
                 {formatFullRangeDate(settings.trackerEndDate)}
               </div>
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                <span className="font-bold text-[#1e334d] dark:text-slate-100">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
                   Daily Goal:{' '}
                 </span>
                 {settings.dailyGoal}
@@ -691,9 +687,9 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Total Days
                 </div>
-                <div className="font-mono-tabular text-xl font-bold text-[#1e334d] dark:text-slate-100">
+                <div className="font-mono-tabular text-xl font-semibold text-slate-900 dark:text-slate-100">
                   {trackerStats.completedDays} / {trackerStats.totalDays}{' '}
-                  <span className="text-xs font-medium text-[#b45b18] dark:text-amber-400">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                     ({trackerStats.percent}%)
                   </span>
                 </div>
@@ -761,7 +757,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             {visibleGrids.map((grid) => (
               <section key={grid.key} className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+                  <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {grid.label}
                   </h3>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -777,8 +773,8 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                           key={label}
                           className={`px-2 py-2 text-center text-[11px] font-bold tracking-[0.08em] text-white ${
                             idx === 6
-                              ? 'bg-[#a95212] dark:bg-amber-700'
-                              : 'bg-[#1e334d] dark:bg-slate-800'
+                              ? 'bg-indigo-600 dark:bg-indigo-500'
+                              : 'bg-indigo-700 dark:bg-slate-800'
                           }`}
                         >
                           {label}
@@ -826,8 +822,8 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                                 onClick={() => openDayModal(day)}
                                 className={`text-xs font-bold tabular-nums leading-none ${
                                   isSunday
-                                    ? 'text-[#b45b18] dark:text-amber-400'
-                                    : 'text-[#1e334d] dark:text-slate-100'
+                                    ? 'text-slate-600 dark:text-slate-300'
+                                    : 'text-slate-900 dark:text-slate-100'
                                 } hover:underline`}
                               >
                                 {day.getDate()}
@@ -841,11 +837,11 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                                 className={`w-4 h-4 rounded-[3px] border flex items-center justify-center transition-colors ${
                                   isDone
                                     ? isSunday
-                                      ? 'bg-[#b45b18] border-[#b45b18] text-white'
-                                      : 'bg-[#1e334d] border-[#1e334d] text-white dark:bg-indigo-500 dark:border-indigo-500'
+                                      ? 'bg-indigo-600 border-slate-300 text-white'
+                                      : 'bg-indigo-700 border-slate-300 text-white dark:bg-indigo-500 dark:border-indigo-500'
                                     : isSunday
-                                    ? 'border-[#d49663] hover:border-[#b45b18] bg-white/70 dark:bg-slate-900'
-                                    : 'border-slate-400 hover:border-[#1e334d] bg-white dark:bg-slate-900'
+                                    ? 'border-slate-300 hover:border-slate-300 bg-white/70 dark:bg-slate-900'
+                                    : 'border-slate-400 hover:border-slate-300 bg-white dark:bg-slate-900'
                                 }`}
                               >
                                 {isDone && <Check className="w-3 h-3 stroke-[3]" />}
@@ -857,9 +853,9 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
                               onClick={() => openDayModal(day)}
                               className={`text-left text-[11px] leading-tight mt-1 truncate ${
                                 record?.activityOverride
-                                  ? 'font-semibold text-indigo-700 dark:text-indigo-400'
+                                  ? 'font-semibold text-slate-900 dark:text-slate-100'
                                   : isSunday
-                                  ? 'text-[#b45b18] dark:text-amber-300'
+                                  ? 'text-slate-600 dark:text-slate-300'
                                   : 'text-slate-600 dark:text-slate-400'
                               }`}
                               title={displayLabel}
@@ -893,7 +889,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {editingRoutine === 'new' ? 'Add Routine Block' : 'Edit Routine Block'}
               </h3>
               <button
@@ -969,7 +965,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 rounded-xl bg-[#1e334d] dark:bg-indigo-600 text-white text-xs font-medium"
+                className="min-h-[40px] px-4 rounded-xl bg-indigo-700 dark:bg-indigo-600 text-white text-xs font-medium"
               >
                 Save Block
               </button>
@@ -990,7 +986,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Edit {editingSlot.dayName} Study Slot
               </h3>
               <button
@@ -1083,7 +1079,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 rounded-xl bg-[#1e334d] dark:bg-indigo-600 text-white text-xs font-medium"
+                className="min-h-[40px] px-4 rounded-xl bg-indigo-700 dark:bg-indigo-600 text-white text-xs font-medium"
               >
                 Save Day
               </button>
@@ -1104,7 +1100,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {editingRule === 'new' ? 'Add Habit Rule' : 'Edit Habit Rule'}
               </h3>
               <button
@@ -1153,7 +1149,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 rounded-xl bg-[#1e334d] dark:bg-indigo-600 text-white text-xs font-medium"
+                className="min-h-[40px] px-4 rounded-xl bg-indigo-700 dark:bg-indigo-600 text-white text-xs font-medium"
               >
                 Save Rule
               </button>
@@ -1174,7 +1170,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
             className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Customize Schedule & Tracker
               </h3>
               <button
@@ -1271,7 +1267,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 rounded-xl bg-[#1e334d] dark:bg-indigo-600 text-white text-xs font-medium"
+                className="min-h-[40px] px-4 rounded-xl bg-indigo-700 dark:bg-indigo-600 text-white text-xs font-medium"
               >
                 Save Changes
               </button>
@@ -1293,7 +1289,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-serif text-lg font-bold text-[#1e334d] dark:text-slate-100">
+                <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {editingDay.weekdayLabel}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1363,7 +1359,7 @@ export const SeizeTheDayPage: React.FC<SeizeTheDayPageProps> = (prepProps) => {
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 rounded-xl bg-[#1e334d] dark:bg-indigo-600 text-white text-xs font-medium"
+                className="min-h-[40px] px-4 rounded-xl bg-indigo-700 dark:bg-indigo-600 text-white text-xs font-medium"
               >
                 Save Day
               </button>

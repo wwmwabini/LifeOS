@@ -22,6 +22,17 @@ import {
 } from '../types';
 import { formatChaptersSummary, formatStudyDate } from '../utils/studyHelpers';
 
+function linkedStudyIdFor(question: StudyQuestion, studies: StudySession[]): string | undefined {
+  if (question.linkedStudyId) return question.linkedStudyId;
+  const topic = question.topic.trim().toLocaleLowerCase();
+  if (!topic) return undefined;
+  return studies.find((study) => {
+    const passage = study.passage.trim().toLocaleLowerCase();
+    const remainder = topic.slice(passage.length);
+    return topic === passage || (topic.startsWith(passage) && /^[\s:·-]/.test(remainder));
+  })?.id;
+}
+
 interface BibleStudyPageProps {
   studies: StudySession[];
   timetable: TimetableEntry[];
@@ -33,6 +44,8 @@ interface BibleStudyPageProps {
   onEditStudy: (study: StudySession) => void;
   onDeleteStudy: (id: string) => void;
   onNavigateSection: (section: BibleStudySection) => void;
+  onUpdateQuestion: (id: string, patch: Partial<StudyQuestion>) => void;
+  onDeleteQuestion: (id: string) => void;
 }
 
 export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
@@ -46,10 +59,13 @@ export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
   onEditStudy,
   onDeleteStudy,
   onNavigateSection,
+  onUpdateQuestion,
+  onDeleteQuestion,
 }) => {
   const [viewMode, setViewMode] = useState<ViewLayoutMode>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [readingStudy, setReadingStudy] = useState<StudySession | null>(null);
+  const [readingQuestion, setReadingQuestion] = useState<StudyQuestion | null>(null);
 
   const nextUpcoming = timetable.find((t) => !t.completed);
   const openQuestions = questions.filter((q) => q.status !== 'answered');
@@ -369,6 +385,7 @@ export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                   </div>
+                  {questions.filter((q) => linkedStudyIdFor(q, studies) === study.id).length > 0 && <div className="space-y-1.5 border-t border-slate-100 pt-3 dark:border-slate-800"><div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Study questions</div>{questions.filter((q) => linkedStudyIdFor(q, studies) === study.id).map((q) => <button key={q.id} type="button" onClick={() => setReadingQuestion(q)} className="block w-full text-left text-xs text-indigo-700 hover:underline dark:text-indigo-400 line-clamp-2">{q.status === 'answered' ? '✓ ' : '• '}{q.question}</button>)}</div>}
                 </div>
               );
             })}
@@ -381,10 +398,8 @@ export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
               ).length;
 
               return (
-                <div
-                  key={study.id}
-                  className="px-4 sm:px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center justify-between gap-3"
-                >
+                <div key={study.id} className="px-4 sm:px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => setReadingStudy(study)}
@@ -432,6 +447,8 @@ export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
+                  </div>
+                  {questions.filter((q) => linkedStudyIdFor(q, studies) === study.id).map((q) => <button key={q.id} type="button" onClick={() => setReadingQuestion(q)} className="ml-1 mt-2 block max-w-full truncate text-left text-xs text-indigo-700 hover:underline dark:text-indigo-400">{q.status === 'answered' ? '✓ ' : '• '}{q.question}</button>)}
                 </div>
               );
             })}
@@ -445,6 +462,7 @@ export const BibleStudyPage: React.FC<BibleStudyPageProps> = ({
         onEditStudy={onEditStudy}
         onDeleteStudy={onDeleteStudy}
       />
+      <ReasoningReaderModal payload={readingQuestion ? { type: 'question', item: readingQuestion } : null} onClose={() => setReadingQuestion(null)} onUpdateQuestion={onUpdateQuestion} onDeleteQuestion={onDeleteQuestion} />
     </div>
   );
 };

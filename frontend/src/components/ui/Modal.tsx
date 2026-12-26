@@ -7,6 +7,7 @@ interface ModalProps {
   title: string;
   subtitle?: string;
   maxWidthClass?: string;
+  headerAction?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -17,6 +18,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   subtitle,
   maxWidthClass = 'md:max-w-2xl',
+  headerAction,
   children,
   footer,
 }) => {
@@ -50,14 +52,17 @@ export const Modal: React.FC<ModalProps> = ({
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            {headerAction}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5">{children}</div>

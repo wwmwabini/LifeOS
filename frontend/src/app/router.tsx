@@ -208,6 +208,8 @@ const BibleStudyRouterView: React.FC<{
             onStartFromTimetable={handleStartFromTimetable}
             onEditStudy={handleEditStudy}
             onDeleteStudy={deleteStudy}
+            onUpdateQuestion={updateQuestion}
+            onDeleteQuestion={deleteQuestion}
             onNavigateSection={setSection}
           />
         )}
@@ -236,6 +238,7 @@ const BibleStudyRouterView: React.FC<{
         {section === 'questions' && (
           <QuestionsPage
             questions={questions}
+            studies={studies}
             onAddQuestion={addQuestion}
             onUpdateQuestion={updateQuestion}
             onDeleteQuestion={deleteQuestion}

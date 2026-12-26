@@ -221,6 +221,13 @@ class StudyQuestion(TimeStampedModel):
     reference = models.CharField(max_length=200, blank=True, default='')
     book_id = models.CharField(max_length=40, blank=True, default='')
     topic = models.CharField(max_length=150, default='General Study')
+    linked_study = models.ForeignKey(
+        StudySession,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='research_questions',
+    )
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

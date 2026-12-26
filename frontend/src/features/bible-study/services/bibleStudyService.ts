@@ -86,6 +86,7 @@ interface ApiStudyQuestion {
   reference: string;
   book_id: string;
   topic: string;
+  linked_study_id: string | null;
   status: QuestionStatus;
   answer_notes: string;
   source_notes: string;
@@ -227,6 +228,7 @@ function mapStudyQuestion(item: ApiStudyQuestion): StudyQuestion {
     reference: item.reference || '',
     bookId: item.book_id || undefined,
     topic: item.topic || 'General Study',
+    linkedStudyId: item.linked_study_id || undefined,
     status: item.status,
     answerNotes: item.answer_notes || '',
     sourceNotes: item.source_notes || '',
@@ -288,6 +290,7 @@ function toQuestionPatchPayload(patch: Partial<StudyQuestion>) {
   if (patch.reference !== undefined) payload.reference = patch.reference;
   if (patch.bookId !== undefined) payload.book_id = patch.bookId || '';
   if (patch.topic !== undefined) payload.topic = patch.topic;
+  if (patch.linkedStudyId !== undefined) payload.linked_study_id = patch.linkedStudyId || null;
   if (patch.status !== undefined) payload.status = patch.status;
   if (patch.answerNotes !== undefined) payload.answer_notes = patch.answerNotes;
   if (patch.sourceNotes !== undefined) payload.source_notes = patch.sourceNotes;
@@ -412,6 +415,7 @@ export const bibleStudyService = {
         reference: input.reference.trim(),
         book_id: input.bookId || '',
         topic: input.topic.trim() || 'General Study',
+        linked_study_id: input.linkedStudyId || null,
         status: input.status || 'open',
         answer_notes: input.answerNotes || '',
         source_notes: input.sourceNotes || '',

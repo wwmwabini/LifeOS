@@ -250,6 +250,13 @@ class StudySessionSerializer(serializers.ModelSerializer):
 class StudyQuestionSerializer(serializers.ModelSerializer):
     """Serializer for study research questions."""
 
+    linked_study_id = serializers.PrimaryKeyRelatedField(
+        source='linked_study',
+        queryset=StudySession.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
     class Meta:
         model = StudyQuestion
         fields = (
@@ -258,6 +265,7 @@ class StudyQuestionSerializer(serializers.ModelSerializer):
             'reference',
             'book_id',
             'topic',
+            'linked_study_id',
             'status',
             'answer_notes',
             'source_notes',
@@ -269,6 +277,14 @@ class StudyQuestionSerializer(serializers.ModelSerializer):
 
     def validate_book_id(self, value: str) -> str:
         return _validate_book_id(value)
+
+    def validate_linked_study_id(self, value):
+        request = self.context.get('request')
+        if value and request and value.user_id != request.user.id:
+            raise serializers.ValidationError(
+                'Referenced study session does not belong to you.'
+            )
+        return value
 
     def create(self, validated_data: dict) -> StudyQuestion:
         if validated_data.get('status') == StudyQuestion.Status.ANSWERED:
