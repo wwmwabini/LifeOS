@@ -88,6 +88,7 @@ export interface StudyQuestion {
   reference: string;
   bookId?: string;
   topic: string;
+  linkedStudyId?: string;
   status: QuestionStatus;
   answerNotes: string;
   sourceNotes: string;

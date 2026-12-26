@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Archive,
+  ArrowLeft,
   BookOpen,
-  ChevronRight,
   Layers,
   Plus,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { ViewLayoutMode } from '../../../types';
 import { ReasoningReaderModal } from '../components/ReasoningReaderModal';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { StudyTopic, StudyTopicStatus } from '../types';
+import { assistantService } from '../../ai-assistant/services/assistantService';
+import { StudyPack } from '../../ai-assistant/types';
 
 interface StudyTopicsPageProps {
   topics: StudyTopic[];
@@ -50,6 +52,34 @@ export const StudyTopicsPage: React.FC<StudyTopicsPageProps> = ({
   const [summary, setSummary] = useState('');
   const [reasoning, setReasoning] = useState('');
   const [questionsText, setQuestionsText] = useState('');
+  const [packs, setPacks] = useState<StudyPack[]>([]);
+  const [preparingId, setPreparingId] = useState<string | null>(null);
+  const [prepError, setPrepError] = useState('');
+
+  useEffect(() => {
+    assistantService.getPacks().then(setPacks).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (!preparingId) return;
+    const timer = window.setInterval(() => {
+      assistantService.getPacks().then((next) => {
+        setPacks(next);
+        if (next.some((pack) => pack.study_topic === preparingId)) setPreparingId(null);
+      }).catch(() => undefined);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [preparingId]);
+
+  const prepareTopic = async (topic: StudyTopic) => {
+    setPrepError('');
+    setPreparingId(topic.id);
+    try {
+      await assistantService.prepareStudyTopic(topic.id);
+    } catch (err) {
+      setPreparingId(null);
+      setPrepError(err instanceof Error ? err.message : 'Could not start study preparation.');
+    }
+  };
 
   const openNewComposer = () => {
     setEditingTopic(null);
@@ -120,6 +150,29 @@ export const StudyTopicsPage: React.FC<StudyTopicsPageProps> = ({
   const liveReadingTopic = readingTopic
     ? topics.find((t) => t.id === readingTopic.id) || null
     : null;
+
+  if (liveReadingTopic) {
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={() => setReadingTopic(null)} className="inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+          <ArrowLeft className="w-4 h-4" /> Back to Study Topics
+        </button>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-indigo-700 dark:text-indigo-400">{liveReadingTopic.category} · {STATUS_LABELS[liveReadingTopic.status]}</div>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-100">{liveReadingTopic.title}</h1>
+              {liveReadingTopic.keyScriptures && <p className="text-sm text-slate-500 dark:text-slate-400">{liveReadingTopic.keyScriptures}</p>}
+            </div>
+            <button type="button" onClick={() => { openEditComposer(liveReadingTopic); setReadingTopic(null); }} className="min-h-[40px] px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Edit topic</button>
+          </div>
+          {liveReadingTopic.summary && <p className="text-base leading-relaxed text-slate-700 dark:text-slate-300">{liveReadingTopic.summary}</p>}
+          <section className="space-y-2"><h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">Reasoning & scriptural synthesis</h2><div className="whitespace-pre-wrap text-sm leading-7 text-slate-700 dark:text-slate-300">{liveReadingTopic.reasoning || 'No reasoning notes recorded yet.'}</div></section>
+          {liveReadingTopic.guidingQuestions.length > 0 && <section className="space-y-2"><h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">Guiding questions</h2><ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-300">{liveReadingTopic.guidingQuestions.map((q, i) => <li key={i}>{q}</li>)}</ol></section>}
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -204,13 +257,11 @@ export const StudyTopicsPage: React.FC<StudyTopicsPageProps> = ({
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((topic) => (
-            <button
+            <div
               key={topic.id}
-              type="button"
-              onClick={() => setReadingTopic(topic)}
               className="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 transition-colors flex flex-col justify-between gap-4"
             >
-              <div className="space-y-2">
+              <button type="button" onClick={() => setReadingTopic(topic)} className="text-left space-y-2">
                 <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                   <span
                     className={`font-medium ${
@@ -240,28 +291,26 @@ export const StudyTopicsPage: React.FC<StudyTopicsPageProps> = ({
                 <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">
                   {topic.summary || topic.reasoning}
                 </p>
-              </div>
+              </button>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-medium text-indigo-700 dark:text-indigo-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Read Reasoning</span>
-                </span>
-                <ChevronRight className="w-4 h-4" />
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button type="button" onClick={() => setReadingTopic(topic)} aria-label="Read reasoning" title="Read reasoning" className="min-h-[40px] min-w-[40px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center justify-center"><BookOpen className="w-4 h-4" /></button>
+                {(() => {
+                  const pack = packs.find((item) => item.study_topic === topic.id);
+                  return <button type="button" disabled={preparingId === topic.id} onClick={() => pack ? window.open(`/ai-assistant?pack=${encodeURIComponent(pack.id)}`, '_blank', 'noopener,noreferrer') : prepareTopic(topic)} className="min-h-[40px] flex-1 px-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-xs font-medium text-white inline-flex items-center justify-center gap-2 disabled:opacity-60 dark:bg-indigo-600 dark:hover:bg-indigo-500"><Sparkles className="w-3.5 h-3.5" />{pack ? 'View Preparation' : preparingId === topic.id ? 'Preparing…' : 'Prepare Study'}</button>;
+                })()}
               </div>
-            </button>
+            </div>
           ))}
         </div>
       ) : (
         <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
           {filtered.map((topic) => (
-            <button
+            <div
               key={topic.id}
-              type="button"
-              onClick={() => setReadingTopic(topic)}
-              className="w-full text-left px-4 sm:px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center justify-between gap-4 min-h-[68px]"
+              className="w-full px-4 sm:px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center justify-between gap-4 min-h-[68px]"
             >
-              <div className="min-w-0 space-y-1">
+              <button type="button" onClick={() => setReadingTopic(topic)} className="min-w-0 flex-1 text-left space-y-1">
                 <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                   <span
                     className={`font-medium ${
@@ -289,20 +338,21 @@ export const StudyTopicsPage: React.FC<StudyTopicsPageProps> = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {topic.summary || topic.reasoning}
                 </p>
-              </div>
+              </button>
 
               <div className="flex items-center gap-2 shrink-0 text-xs font-medium text-indigo-700 dark:text-indigo-400">
-                <span className="hidden sm:inline">Read Reasoning</span>
-                {topic.status === 'archived' ? (
-                  <Archive className="w-4 h-4 text-slate-400" />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
+                {(() => {
+                  const pack = packs.find((item) => item.study_topic === topic.id);
+                  return <button type="button" disabled={preparingId === topic.id} onClick={() => pack ? window.open(`/ai-assistant?pack=${encodeURIComponent(pack.id)}`, '_blank', 'noopener,noreferrer') : prepareTopic(topic)} className="min-h-[38px] px-3 rounded-xl bg-indigo-700 text-white text-xs font-medium hover:bg-indigo-800 disabled:opacity-60 dark:bg-indigo-600">{pack ? 'View Preparation' : preparingId === topic.id ? 'Preparing…' : 'Prepare Study'}</button>;
+                })()}
+                <button type="button" onClick={() => setReadingTopic(topic)} aria-label="Read reasoning" title="Read reasoning" className="min-h-[38px] min-w-[38px] rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 inline-flex items-center justify-center"><BookOpen className="w-4 h-4" /></button>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       )}
+
+      {prepError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">{prepError}</div>}
 
       <ReasoningReaderModal
         payload={liveReadingTopic ? { type: 'topic', item: liveReadingTopic } : null}

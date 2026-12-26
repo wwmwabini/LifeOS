@@ -10,6 +10,7 @@ from .views import (
     MemoryStoreViewSet,
     ModelListView,
     OptionCatalogueView,
+    PrepareStudyTopicView,
     SettingsView,
     StudyPackViewSet,
     ToolCategoryViewSet,
@@ -33,5 +34,6 @@ urlpatterns = [
     path('options/', OptionCatalogueView.as_view(), name='options'),
     path('models/', ModelListView.as_view(), name='models'),
     path('check-key/', KeyCheckView.as_view(), name='check-key'),
+    path('prepare-study/', PrepareStudyTopicView.as_view(), name='prepare-study'),
     path('', include(router.urls)),
 ]
